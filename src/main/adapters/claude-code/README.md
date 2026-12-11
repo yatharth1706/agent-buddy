@@ -28,4 +28,5 @@ The app replies to the hook. Claude Code reads the reply.
 ## Files
 
 - `map-event.ts`: changes a hook payload into a `SessionEvent`.
+- `reply.ts`: makes the reply for a hook. It takes the queued screenshots of the session.
 - `fixtures/`: one sample payload for each event. The tests use them.
