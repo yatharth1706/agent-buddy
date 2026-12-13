@@ -2,6 +2,10 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { startHookServer } from './server'
+import { ShotQueue } from './store/shot-queue'
+
+const shotQueue = new ShotQueue()
 
 function createWindow(): void {
   // Create the browser window.
@@ -51,6 +55,16 @@ app.whenReady().then(() => {
 
   // IPC test
   ipcMain.on('ping', () => console.log('pong'))
+
+  startHookServer({
+    queue: shotQueue,
+    onEvent: (event) => console.log('[event]', JSON.stringify(event)),
+    debugRoutes: is.dev
+  }).then((server) => {
+    if (!server) return
+    console.log('Hook server is listening.')
+    app.on('will-quit', () => void server.close())
+  })
 
   createWindow()
 
